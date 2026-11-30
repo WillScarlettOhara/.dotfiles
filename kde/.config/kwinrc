@@ -8,7 +8,6 @@ Number=2
 Rows=1
 
 [Effect-zoom]
-InitialZoom=2.9859839999999997
 MouseTracking=1
 animationDuration=0
 duration=0
