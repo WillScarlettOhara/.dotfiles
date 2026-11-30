@@ -27,13 +27,10 @@ ExecStart=/usr/bin/rclone mount OneDrive: $HOME/OneDrive \\
   --vfs-fast-fingerprint \\
   --onedrive-delta \\
   --vfs-refresh \\
-  --user-agent "ISV|rclone.org|rclone/v1.73.3" \\
+  --user-agent "ISV|rclone.org|rclone/$(rclone version 2>/dev/null | head -n1 | awk '{print $2}')" \\
   --no-checksum \\
   --no-modtime \\
   --transfers 4 \\
-  --rc \\
-  --rc-no-auth \\
-  --rc-web-gui \\
   --buffer-size 16M \\
   --allow-other \\
   --log-level INFO \\
