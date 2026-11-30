@@ -22,14 +22,14 @@ partagé → drops récurrents + controller figé. Cause documentée #1 de ce ch
 
 ## Fix
 
-Fichiers tracés dans le repo (déploiement manuel, root-owned) :
+Fichiers tracés dans le repo, **installés par `parts/15d-bt-rtl8852.sh`** (déploiement root-owned) :
 
 | Repo | Cible | Rôle |
 |------|-------|------|
 | `system/etc/modprobe.d/rtw89.conf` | `/etc/modprobe.d/rtw89.conf` | Désactive ASPM L1/L1ss + ps_mode rtw89 |
 | `system/etc/udev/rules.d/81-bluetooth-rtl8852.rules` | `/etc/udev/rules.d/` | Garde la radio BT allumée après resume |
 
-Déploiement :
+Déploiement manuel (si besoin, identique à la partie 15d) :
 
 ```bash
 sudo cp ~/.dotfiles/system/etc/modprobe.d/rtw89.conf /etc/modprobe.d/
@@ -38,7 +38,7 @@ sudo udevadm control --reload-rules
 sudo reboot   # rtw89 en usage, reload module messy
 ```
 
-Pré-existant : `/etc/modprobe.d/btusb.conf` → `options btusb enable_autosuspend=0`.
+`/etc/modprobe.d/btusb.conf` → `options btusb enable_autosuspend=0` : créé par la partie 15d s'il manque (il n'était « préexistant » que sur les machines déjà bricolées).
 
 ## Si drops persistent après reboot
 
