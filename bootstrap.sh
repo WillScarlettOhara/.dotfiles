@@ -91,7 +91,13 @@ if command -v opencode &>/dev/null; then
   echo "  ✅ OpenCode est déjà installé ($(opencode --version 2>/dev/null || echo 'version inconnue')). Skip."
 else
   echo "  📥 Installation d'OpenCode..."
-  curl -fsSL https://opencode.ai/install | bash < /dev/null
+  _oc=$(mktemp)
+  if curl -fsSL https://opencode.ai/install -o "$_oc" && bash "$_oc"; then
+    echo "  ✅ OpenCode installé."
+  else
+    echo "  ⚠️  OpenCode n'a pas pu s'installer, on continue sans."
+  fi
+  rm -f "$_oc"
 fi
 
 if ! command -v calibre &>/dev/null; then
