@@ -14,9 +14,17 @@ sudo chown "$USER:$USER" /vmstore
 [ -f /vmstore/win11.qcow2 ] && sudo chown "$USER:$USER" /vmstore/win11.qcow2 || true
 
 VIRTIO_ISO="$HOME/VMs/virtio-win.iso"
-if [ ! -f "$VIRTIO_ISO" ]; then
-  mkdir -p "$HOME/VMs"
-  wget -q https://fedorapeople.org/groups/virt/virtio-win/direct-downloads/stable-virtio/virtio-win.iso -O "$VIRTIO_ISO"
+VIRTIO_URL="https://fedorapeople.org/groups/virt/virtio-win/direct-downloads/stable-virtio/virtio-win.iso"
+# fedorapeople bride souvent les connexions (~80 Kio/s mesurés) et l'ISO dépasse 800 Mio :
+# un wget -q sans reprise ni timeout bloquait toutes les parties suivantes sans rien afficher,
+# et un ISO partiel faisait ensuite croire à la partie 14 qu'il était déjà en place.
+# wget -c complète un fichier partiel et ne fait rien si l'ISO est déjà entier.
+mkdir -p "$HOME/VMs"
+if ! (cd "$HOME/VMs" && wget -c --timeout=30 --tries=3 --progress=dot:mega "$VIRTIO_URL"); then
+  echo "  ⚠️  virtio-win.iso incomplet (téléchargement interrompu)."
+  echo "     À reprendre plus tard : cd ~/VMs && wget -c $VIRTIO_URL"
+  echo "     L'ISO ne sert qu'aux pilotes du guest Windows : les parties suivantes continuent."
+else
   chmod 644 "$VIRTIO_ISO"
 fi
 
