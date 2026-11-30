@@ -15,14 +15,21 @@ sudo chown "$USER:$USER" /vmstore
 
 VIRTIO_ISO="$HOME/VMs/virtio-win.iso"
 VIRTIO_URL="https://fedorapeople.org/groups/virt/virtio-win/direct-downloads/stable-virtio/virtio-win.iso"
-# fedorapeople bride souvent les connexions (~80 Kio/s mesurés) et l'ISO dépasse 800 Mio :
-# un wget -q sans reprise ni timeout bloquait toutes les parties suivantes sans rien afficher,
-# et un ISO partiel faisait ensuite croire à la partie 14 qu'il était déjà en place.
-# wget -c complète un fichier partiel et ne fait rien si l'ISO est déjà entier.
+# fedorapeople bride par connexion : ~95 Kio/s mesurés en mono-connexion (et ~0,9 Mio/s
+# avec 4 connexions parallèles) alors que le lien local descend à ~160 Mio/s. L'ISO dépasse
+# 800 Mio : en mono-connexion cela bloque toutes les parties suivantes pendant des heures.
+# On utilise aria2c (multi-connexions) quand il est disponible, sinon wget reprenable.
+# Un ISO partiel ne doit surtout pas être pris pour un ISO complet (wget -c le complète).
 mkdir -p "$HOME/VMs"
-if ! (cd "$HOME/VMs" && wget -c --timeout=30 --tries=3 --progress=dot:mega "$VIRTIO_URL"); then
+if command -v aria2c >/dev/null 2>&1; then
+  downloader=(aria2c -c -x 8 -s 8 -o "$(basename "$VIRTIO_ISO")" --summary-interval=30 "$VIRTIO_URL")
+else
+  downloader=(wget -c --timeout=30 --tries=3 --progress=dot:mega "$VIRTIO_URL")
+fi
+if ! (cd "$HOME/VMs" && "${downloader[@]}"); then
   echo "  ⚠️  virtio-win.iso incomplet (téléchargement interrompu)."
   echo "     À reprendre plus tard : cd ~/VMs && wget -c $VIRTIO_URL"
+  echo "     (ou : paru -S aria2 puis aria2c -c -x 8 -s 8 $VIRTIO_URL)"
   echo "     L'ISO ne sert qu'aux pilotes du guest Windows : les parties suivantes continuent."
 else
   chmod 644 "$VIRTIO_ISO"
