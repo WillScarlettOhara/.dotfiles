@@ -86,6 +86,29 @@ if [ ! -d "$releasedir" ]; then
   tar xzf "$tarball" -C "$BUILD_DIR" || { echo "  ⚠️  Extraction impossible."; return 0; }
 fi
 
+# Migration 1.x -> 2.x du profil TV. Une config.env reprise de la sauvegarde
+# n'a pas de clé de plateforme : LG Buddy l'interprète comme l'ancien profil
+# « bscpylgtv », retiré en v2, et le setup refuse d'avancer
+# (« retired bscpylgtv TV profile requires daemon startup conversion »). Or le
+# convertisseur s'exécute au démarrage du démon screen, et en --headless ce
+# démon n'est installé qu'à la fin du setup : blocage circulaire. La conversion
+# documentée écrit simplement lg_webos dans cette clé, sans contacter ni
+# appairer la TV, et conserve .aiopylgtv.sqlite. Les identifiants natifs
+# webOS, eux, n'étaient pas sauvegardés : une demande d'appairage sera
+# présentée sur l'écran au premier usage.
+LGBUDDY_CONFIG="$HOME/.config/lg-buddy/config.env"
+if [ -f "$LGBUDDY_CONFIG" ]; then
+  if grep -qE '^(tvs_primary_platform=bscpylgtv|screen_backend=swayidle)$' "$LGBUDDY_CONFIG" \
+     || ! grep -q '^tvs_primary_platform=' "$LGBUDDY_CONFIG"; then
+    cp -p "$LGBUDDY_CONFIG" "$LGBUDDY_CONFIG.bak-$(date +%Y%m%d-%H%M%S)"
+    sed -i -e 's/^tvs_primary_platform=bscpylgtv.*$/tvs_primary_platform=lg_webos/' \
+           -e 's/^screen_backend=swayidle$/screen_backend=auto/' "$LGBUDDY_CONFIG"
+    grep -q '^tvs_primary_platform=' "$LGBUDDY_CONFIG" \
+      || printf 'tvs_primary_platform=lg_webos\n' >> "$LGBUDDY_CONFIG"
+    echo "  🔧 Profil TV migré 1.x -> 2.x (plateforme lg_webos) ; original gardé en .bak-*."
+  fi
+fi
+
 if ! (cd "$releasedir" && ./install.sh --headless); then
   echo "  ⚠️  Installation LG Buddy en échec (setup interrompu)."
   echo "     Reprendre plus tard : cd $releasedir && ./install.sh --headless, puis « lg-buddy setup »."
