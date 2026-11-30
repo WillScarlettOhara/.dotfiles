@@ -4,6 +4,12 @@ PointerAccelerationProfile=1
 [Libinput][5426][130][Basilisk X HyperSpeed Mouse]
 PointerAccelerationProfile=1
 
+[Libinput][5426][130][Basilisk X Mouse]
+PointerAccelerationProfile=1
+
+[Libinput][5426][136][Razer Razer Basilisk Ultimate Dongle]
+PointerAccelerationProfile=1
+
 [Mouse]
 cursorSize=48
 cursorTheme=capitaine-cursors-light

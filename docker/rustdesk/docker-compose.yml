@@ -1,0 +1,24 @@
+services:
+  hbbs:
+    container_name: rustdesk-hbbs
+    image: rustdesk/rustdesk-server:latest
+    command: hbbs
+    volumes:
+      - /home/wills/.local/share/rustdesk-server:/root
+    network_mode: bridge
+    ports:
+      - "21115:21115"
+      - "21116:21116"
+      - "21116:21116/udp"
+    restart: unless-stopped
+
+  hbbr:
+    container_name: rustdesk-hbbr
+    image: rustdesk/rustdesk-server:latest
+    command: hbbr
+    volumes:
+      - /home/wills/.local/share/rustdesk-server:/root
+    network_mode: bridge
+    ports:
+      - "21117:21117"
+    restart: unless-stopped
