@@ -17,16 +17,14 @@ fi
 if ! groups "$USER" | grep -qw docker; then
   echo "  👤 Ajout de $USER au groupe docker..."
   sudo usermod -aG docker "$USER"
+  echo "    ℹ️  Effectif à la prochaine session (le groupe ne change pas le shell courant)."
 fi
 
-# Helper to run docker compose with correct group context
-_docker_compose() {
-  if groups "$USER" | grep -qw docker; then
-    docker compose "$@"
-  else
-    sg docker -c "docker compose $*"
-  fi
-}
+# Le socket se teste, il ne se déduit pas de la base : « groups $USER » lit la
+# base déjà modifiée par usermod, alors que les credentials du shell courant ne
+# portent pas encore le groupe docker — d'où « permission denied while trying to
+# connect to the docker API at unix:///var/run/docker.sock ».
+docker_ok() { timeout 10 docker info >/dev/null 2>&1; }
 
 # --- Install systemd service ---
 echo "  📄 Installation du service systemd..."
@@ -52,11 +50,12 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now rustdesk-server.service
 
 # --- Pull and start containers ---
-echo "  📥 Pull des images RustDesk Server..."
-_docker_compose -f "$HOME/.dotfiles/docker/rustdesk/docker-compose.yml" pull
-
-echo "  🚀 Démarrage des conteneurs..."
-_docker_compose -f "$HOME/.dotfiles/docker/rustdesk/docker-compose.yml" up -d
+# C'est l'unité systemd (exécutée par root, donc en accès au socket) qui fait le
+# pull et démarre les conteneurs : on la relance au lieu de rejouer « docker
+# compose » du côté utilisateur, ce qui échouait tant que le groupe docker
+# n'était pas actif dans la session courante.
+echo "  🚀 Démarrage des conteneurs via rustdesk-server.service..."
+sudo systemctl restart rustdesk-server.service
 
 # Wait for key generation
 echo "  ⏳ Attente de la génération des clés..."
@@ -66,6 +65,11 @@ for _ in {1..30}; do
   fi
   sleep 2
 done
+
+if docker_ok; then
+  echo "  📦 Conteneurs :"
+  docker ps --filter name=rustdesk --format '    {{.Names}}  {{.Status}}'
+fi
 
 # --- Firewall ---
 echo "  🔥 Configuration du pare-feu..."
@@ -96,6 +100,11 @@ echo ""
 if [ -f "$RUSTDESK_DATA/id_ed25519.pub" ]; then
   echo "🔑 Clé publique du serveur :"
   cat "$RUSTDESK_DATA/id_ed25519.pub"
+  echo "   (paire créée le $(stat -c %y "$RUSTDESK_DATA/id_ed25519.pub" 2>/dev/null | cut -d. -f1))"
+  echo "   ℹ️  Une installation fraîche génère une NOUVELLE clé : les clients déjà"
+  echo "      configurés avec l'ancienne clé sont rejetés. Soit ressaisir cette clé"
+  echo "      dans chaque client, soit restaurer l'ancienne paire id_ed25519 depuis"
+  echo "      les sauvegardes restic puis « systemctl restart rustdesk-server.service »."
 else
   echo "⚠️  Clé non encore générée. Vérifiez les logs :"
   echo "   docker logs rustdesk-hbbs"
