@@ -1,7 +1,7 @@
 #!/bin/bash
 # parts/08-gjs-osk.sh — GNOME on-screen keyboard extension
 
-if [ "$IS_GNOME" != true ]; then
+if [ "${IS_GNOME:-false}" != true ]; then
   return 0
 fi
 

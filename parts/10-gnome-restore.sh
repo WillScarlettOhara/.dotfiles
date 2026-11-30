@@ -1,7 +1,7 @@
 #!/bin/bash
 # parts/10-gnome-restore.sh — Restore GNOME settings via dconf/gsettings
 
-if [ "$IS_GNOME" != true ]; then
+if [ "${IS_GNOME:-false}" != true ]; then
   return 0
 fi
 

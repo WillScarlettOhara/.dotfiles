@@ -7,6 +7,12 @@ export NODE_NO_WARNINGS=1
 
 LOG_FILE="${LOG_FILE:-/dev/null}"
 
+# Les parties testent ces drapeaux dès leur première ligne ; sans valeur par
+# défaut, les sourcer hors de bootstrap.sh déclenche « unbound variable » sous
+# set -u (detect_de ne fait que les positionner au moment où on l'appelle).
+IS_GNOME="${IS_GNOME:-false}"
+IS_KDE="${IS_KDE:-false}"
+
 log() {
   local level="${2:-INFO}"
   local timestamp

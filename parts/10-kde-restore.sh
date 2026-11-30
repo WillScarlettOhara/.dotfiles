@@ -1,7 +1,7 @@
 #!/bin/bash
 # parts/10-kde-restore.sh — Restore KDE Plasma settings
 
-if [ "$IS_KDE" != true ]; then
+if [ "${IS_KDE:-false}" != true ]; then
   return 0
 fi
 
