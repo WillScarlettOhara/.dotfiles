@@ -24,6 +24,11 @@ if [[ "${XDG_CURRENT_DESKTOP^^}" == *"GNOME"* ]]; then
   IS_GNOME=true
   echo "🖥️  Environnement GNOME détecté."
 fi
+IS_KDE=false
+if [[ "${XDG_CURRENT_DESKTOP^^}" == *"KDE"* ]]; then
+  IS_KDE=true
+  echo "🖥️  Environnement KDE détecté."
+fi
 
 # ─── 1. Installation des Paquets ────────────────────────────────────────────
 echo ""
