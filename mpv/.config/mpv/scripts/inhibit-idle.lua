@@ -1,51 +1,44 @@
-local mp = require 'mp'
+local mp = require("mp")
 
--- Empêche KDE d'éteindre l'écran pendant la lecture.
--- Nécessaire car gpu-context=x11vk fait tourner mpv sous XWayland :
--- le reset du screensaver X11 n'atteint pas le gestionnaire d'idle
--- Wayland de KDE. On tient donc un inhibiteur org.freedesktop.ScreenSaver
--- (même mécanisme que Firefox/VLC, respecté par PowerDevil) le temps
--- de la lecture, relâché en pause / fin / fermeture.
+local file_loaded = false
+local request
 
-local cookie = nil
-
-local function inhibit()
-    if cookie then return end
-    local r = mp.command_native({
-        name = "subprocess",
-        capture_stdout = true,
-        playback_only = false,
-        args = {"qdbus6", "org.freedesktop.ScreenSaver", "/ScreenSaver",
-                "org.freedesktop.ScreenSaver.Inhibit", "mpv", "lecture vidéo"},
-    })
-    if r.status == 0 then
-        local c = (r.stdout or ""):gsub("%s+", "")
-        if c ~= "" then cookie = c end
+local function release()
+    if request then
+        mp.abort_async_command(request)
+        request = nil
     end
-end
-
-local function uninhibit()
-    if not cookie then return end
-    mp.command_native({
-        name = "subprocess",
-        playback_only = false,
-        args = {"qdbus6", "org.freedesktop.ScreenSaver", "/ScreenSaver",
-                "org.freedesktop.ScreenSaver.UnInhibit", cookie},
-    })
-    cookie = nil
 end
 
 local function update()
-    local paused = mp.get_property_bool("pause")
-    local idle = mp.get_property_bool("idle-active")
-    if paused or idle then
-        uninhibit()
-    else
-        inhibit()
+    if not file_loaded or mp.get_property_bool("pause", true) then
+        release()
+    elseif not request then
+        -- La connexion à KDE doit rester ouverte pendant toute la lecture.
+        local id
+        id = mp.command_native_async({
+            name = "subprocess",
+            args = {"kde-inhibit", "--screenSaver", "sleep", "infinity"},
+            playback_only = true,
+        }, function(success, result, err)
+            if request == id then
+                request = nil
+                if not success or result.status ~= 0 then
+                    mp.msg.warn("Inhibition de veille interrompue : " .. tostring(err or (result and result.status)))
+                end
+            end
+        end)
+        request = id
     end
 end
 
+mp.register_event("file-loaded", function()
+    file_loaded = true
+    update()
+end)
 mp.observe_property("pause", "bool", update)
-mp.observe_property("idle-active", "bool", update)
-mp.register_event("end-file", uninhibit)
-mp.register_event("shutdown", uninhibit)
+mp.register_event("end-file", function()
+    file_loaded = false
+    release()
+end)
+mp.register_event("shutdown", release)

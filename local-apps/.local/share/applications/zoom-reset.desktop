@@ -1,6 +1,6 @@
 [Desktop Entry]
 Name=Zoom Reset
-Exec=/home/wills/.local/bin/zoom-reset.sh
+Exec=busctl --user call org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component invokeShortcut s view_actual_size
 Icon=zoom-original
 Type=Application
 Categories=Utility;

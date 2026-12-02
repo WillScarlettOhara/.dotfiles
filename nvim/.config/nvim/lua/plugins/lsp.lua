@@ -182,7 +182,6 @@ return {
         ensure_installed = {
           -- Language Servers
           "lua_ls",
-          "gopls",
           "zls",
           "ts_ls",
           "intelephense",
@@ -195,7 +194,6 @@ return {
           -- Linters
           "eslint_d",
           -- "luacheck",
-          "golangci-lint",
           "shellcheck",
           "markdownlint",
           "yamllint",
@@ -207,7 +205,6 @@ return {
           "mypy",
           -- Formatters
           "stylua",
-          "goimports",
           "prettier",
           "black",
           "isort",

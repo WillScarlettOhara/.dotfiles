@@ -1,36 +1,56 @@
+[general]
+working_directory = "None"
+live_config_reload = true
+
 [env]
+# Les règles RGB et presse-papiers de ~/.tmux.conf utilisent ce nom.
 TERM = "xterm-256color"
-WINIT_X11_SCALE_FACTOR = "1"
+SHELL = "/usr/bin/zsh"
+WINIT_X11_SCALE_FACTOR = "1.0"
+
+[terminal]
+shell = { program = "/usr/bin/tmux", args = ["new-session", "-A", "-s", "main"] }
 
 [window]
+startup_mode = "Maximized"
+padding = { x = 10, y = 0 }
 dynamic_padding = true
-decorations = "full"
-title = "Alacritty@CachyOS"
+decorations = "Full"
 opacity = 0.9
+blur = true
+title = "Alacritty@CachyOS"
+class = { instance = "Alacritty", general = "Alacritty" }
 decorations_theme_variant = "Dark"
-
-[window.dimensions]
-columns = 200
-lines = 60
-
-[window.class]
-instance = "Alacritty"
-general = "Alacritty"
 
 [scrolling]
 history = 10000
 multiplier = 3
 
+[font]
+normal = { family = "JetBrainsMonoNL Nerd Font Mono", style = "Regular" }
+bold = { family = "JetBrainsMonoNL Nerd Font Mono", style = "Bold" }
+italic = { family = "JetBrainsMonoNL Nerd Font Mono", style = "Italic" }
+bold_italic = { family = "JetBrainsMonoNL Nerd Font Mono", style = "Bold Italic" }
+size = 12.0
+
 [colors]
+draw_bold_text_with_bright_colors = false
 transparent_background_colors = true
-draw_bold_text_with_bright_colors = true
 
 [colors.primary]
 background = "#1d2021"
 foreground = "#ebdbb2"
 
+[colors.cursor]
+cursor = "#ebdbb2"
+text = "#1d2021"
+
+[colors.selection]
+background = "#665c54"
+text = "#ebdbb2"
+
 [colors.normal]
-black = "#282828"
+black = "#1d2021"
 red = "#cc241d"
 green = "#98971a"
 yellow = "#d79921"
@@ -49,117 +69,56 @@ magenta = "#d3869b"
 cyan = "#8ec07c"
 white = "#ebdbb2"
 
-[font]
-size = 12
-
-[font.normal]
-family = "JetBrainsMono Nerd Font"
-style = "Regular"
-
-[font.bold]
-family = "JetBrainsMono Nerd Font"
-style = "Bold"
-
-[font.italic]
-family = "JetBrainsMono Nerd Font"
-style = "Italic"
-
-[font.bold_italic]
-family = "JetBrainsMono Nerd Font"
-style = "Bold Italic"
-
 [selection]
-semantic_escape_chars = ",│`|:\"' ()[]{}<>\t"
-save_to_clipboard = true
+semantic_escape_chars = " \t'\"│`|:;,()[]{}<>$"
+save_to_clipboard = false
 
 [cursor]
-style = "Underline"
-vi_mode_style = "None"
+style = { shape = "Block", blinking = "On" }
 unfocused_hollow = true
-thickness = 0.15
+# Alacritty exprime l'épaisseur en fraction de la largeur d'une cellule.
+thickness = 0.40
 
 [mouse]
 hide_when_typing = true
-
-[[mouse.bindings]]
-mouse = "Middle"
-action = "PasteSelection"
+bindings = [
+{ mouse = "Middle", mods = "None", action = "PasteSelection" },
+]
 
 [keyboard]
-[[keyboard.bindings]]
-key = "Paste"
-action = "Paste"
+bindings = [
+{ key = "Paste", mods = "None", action = "Paste" },
+{ key = "Copy", mods = "None", action = "Copy" },
+{ key = "L", mods = "Control", action = "ClearLogNotice" },
+{ key = "L", mods = "Control", mode = "~Vi", chars = "\f" },
+{ key = "PageUp", mods = "Shift", mode = "~Alt", action = "ScrollPageUp" },
+{ key = "PageDown", mods = "Shift", mode = "~Alt", action = "ScrollPageDown" },
+{ key = "Home", mods = "Shift", mode = "~Alt", action = "ScrollToTop" },
+{ key = "End", mods = "Shift", mode = "~Alt", action = "ScrollToBottom" },
+{ key = "V", mods = "Control|Shift", action = "Paste" },
+{ key = "C", mods = "Control|Shift", action = "Copy" },
+{ key = "F", mods = "Control|Shift", action = "SearchForward" },
+{ key = "B", mods = "Control|Shift", action = "SearchBackward" },
+{ key = "C", mods = "Control|Shift", mode = "Vi", action = "ClearSelection" },
+{ key = "0", mods = "Control", action = "ResetFontSize" },
+{ key = "Insert", mods = "Control", action = "Copy" },
+{ key = "Enter", mods = "Control", action = "ToggleFullscreen" },
+{ key = "N", mods = "Control|Shift", action = "SpawnNewInstance" },
 
-[[keyboard.bindings]]
-key = "Copy"
-action = "Copy"
-
-[[keyboard.bindings]]
-key = "L"
-mods = "Control"
-action = "ClearLogNotice"
-
-[[keyboard.bindings]]
-key = "L"
-mods = "Control"
-mode = "~Vi"
-chars = "\f"
-
-[[keyboard.bindings]]
-key = "PageUp"
-mods = "Shift"
-mode = "~Alt"
-action = "ScrollPageUp"
-
-[[keyboard.bindings]]
-key = "PageDown"
-mods = "Shift"
-mode = "~Alt"
-action = "ScrollPageDown"
-
-[[keyboard.bindings]]
-key = "Home"
-mods = "Shift"
-mode = "~Alt"
-action = "ScrollToTop"
-
-[[keyboard.bindings]]
-key = "End"
-mods = "Shift"
-mode = "~Alt"
-action = "ScrollToBottom"
-
-[[keyboard.bindings]]
-key = "V"
-mods = "Control|Shift"
-action = "Paste"
-
-[[keyboard.bindings]]
-key = "C"
-mods = "Control|Shift"
-action = "Copy"
-
-[[keyboard.bindings]]
-key = "F"
-mods = "Control|Shift"
-action = "SearchForward"
-
-[[keyboard.bindings]]
-key = "B"
-mods = "Control|Shift"
-action = "SearchBackward"
-
-[[keyboard.bindings]]
-key = "C"
-mods = "Control|Shift"
-mode = "Vi"
-action = "ClearSelection"
-
-[[keyboard.bindings]]
-key = "Key0"
-mods = "Control"
-action = "ResetFontSize"
-
-[general]
-live_config_reload = true
-working_directory = "None"
+# Raccourcis Ghostty via les touches déjà définies dans ~/.tmux.conf.
+# Nouvel onglet : préfixe Ctrl+Espace puis n. Découpage : Alt+\ ou Alt+-.
+{ key = "T", mods = "Control|Shift", chars = "\u0000n" },
+{ key = "O", mods = "Control|Shift", chars = "\u001b\\" },
+{ key = "E", mods = "Control|Shift", chars = "\u001b-" },
+{ key = "Enter", mods = "Control|Shift", chars = "\u001bm" },
+{ key = "Tab", mods = "Control", chars = "\u001bn" },
+{ key = "Tab", mods = "Control|Shift", chars = "\u001bp" },
+{ key = "ArrowRight", mods = "Control|Shift", chars = "\u001bn" },
+{ key = "ArrowLeft", mods = "Control|Shift", chars = "\u001bp" },
+{ key = "PageDown", mods = "Control", chars = "\u001bn" },
+{ key = "PageUp", mods = "Control", chars = "\u001bp" },
+{ key = "ArrowLeft", mods = "Control|Alt", chars = "\u0000\u001b[D" },
+{ key = "ArrowRight", mods = "Control|Alt", chars = "\u0000\u001b[C" },
+{ key = "ArrowUp", mods = "Control|Alt", chars = "\u0000\u001b[A" },
+{ key = "ArrowDown", mods = "Control|Alt", chars = "\u0000\u001b[B" },
+]

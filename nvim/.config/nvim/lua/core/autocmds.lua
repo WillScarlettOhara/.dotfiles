@@ -17,9 +17,10 @@ api.nvim_create_autocmd("Filetype", {
 })
 
 -- Highlight on yank
+local highlight_yank = vim.hl.hl_op or vim.hl.on_yank
 api.nvim_create_autocmd("TextYankPost", {
   callback = function()
-    vim.hl.on_yank()
+    highlight_yank()
   end,
 })
 

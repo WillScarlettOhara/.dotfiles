@@ -1,0 +1,15 @@
+[Unit]
+Description=Montage OneDrive de la session KDE
+PartOf=graphical-session.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=exec
+UMask=0077
+ExecStartPre=/usr/bin/mkdir -p %h/OneDrive
+ExecStart=/usr/bin/rclone mount OneDrive: %h/OneDrive --config=%h/.config/rclone/rclone.conf --vfs-cache-mode=full --vfs-cache-max-size=50G --vfs-cache-max-age=24h --umask=077
+Restart=on-failure
+RestartSec=30s
+
+[Install]
+WantedBy=graphical-session.target
