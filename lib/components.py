@@ -329,6 +329,7 @@ def main():
     parser.add_argument("--bw-password", action="store_true", help="lire le mot de passe Restic dans Bitwarden")
     parser.add_argument("--dry-run", action="store_true", help="afficher le plan avant toute écriture")
     if mode == "restore":
+        parser.add_argument("--windows-device", help="partition NTFS de Windows si la détection est ambiguë")
         parser.add_argument("--replace", action="store_true", help="mettre de côté les fichiers existants avant installation")
         parser.add_argument("--extract", type=Path, metavar="DOSSIER", help="extraire dans un nouveau dossier privé")
         parser.add_argument("--snapshot", default="latest", help="snapshot Restic à utiliser pour les profils")
@@ -336,12 +337,18 @@ def main():
         parser.add_argument("--install", dest="packages", action="store_true", help="installer aussi les paquets Arch indiqués")
     parser.add_argument("components", nargs="*", metavar="COMPOSANT")
     args = parser.parse_args(sys.argv[2:])
+    if mode == "restore":
+        CATALOG["windows"] = "système"
     if args.list:
         menu()
         return
     selected = choose(args.components)
     if not selected:
         return
+    if getattr(args, "windows_device", None) and "windows" not in selected:
+        parser.error("--windows-device nécessite de sélectionner windows.")
+    if "windows" in selected and args.extract:
+        parser.error("Pour prévisualiser le montage Windows, utilise --dry-run.")
     if args.snapshot != "latest" and not any(n in PRIVATE for n in selected):
         parser.error("--snapshot attend un composant Restic.")
     if args.terminal_kde and "alacritty" not in selected:
@@ -359,6 +366,14 @@ def main():
             print("  " + ", ".join(PUBLIC[name][1]))
         elif name in PRIVATE:
             print("  " + ", ".join(PRIVATE[name]))
+        elif name == "windows":
+            windows = [sys.executable, "-I", ROOT / "lib/windows_mount.py"]
+            if args.windows_device:
+                windows.extend(["--device", args.windows_device])
+            if args.dry_run:
+                run(*windows, "--dry-run")
+            else:
+                print("  Montage NTFS à la demande · ajout au fstab avec sudo")
         else:
             print("  " + VAULT[name])
         if args.packages:
@@ -414,6 +429,9 @@ def main():
                 raise ValueError("Mot de passe Restic vide.")
             os.environ["RESTIC_PASSWORD"] = password.strip()
         for name in selected:
+            if name == "windows":
+                run(*windows)
+                continue
             destination = args.extract or (ROOT if save and name in PUBLIC else USER_DIR)
             work = Path(tempfile.mkdtemp(prefix=".dotfiles-operation-", dir=destination.parent if destination == ROOT else destination))
             try:
